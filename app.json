@@ -42,7 +42,9 @@
             "./assets/fonts/GoogleSans-Regular.ttf"
           ]
         }
-      ]
+      ],
+      "@clerk/expo",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

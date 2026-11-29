@@ -1,4 +1,3 @@
-import { MockRequests } from '@/constants/mock-data'
 import { FlatList, View } from 'react-native'
 import RequestItem from './RequestItem'
 
@@ -10,9 +9,9 @@ const PastRequestMain = () => {
     <View>
       <FlatList
         style={{ marginTop: 20 }}
-        data={MockRequests}
+        data={[]}
         renderItem={({ index, item }) => <RequestItem request={item} />}
-        keyExtractor={(item) => item.id}
+        // keyExtractor={(item) => item.id}
         ItemSeparatorComponent={() => <View style={{ height: 10 }}></View>}
       />
 

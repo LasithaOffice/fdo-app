@@ -1,55 +1,68 @@
+import { useProductAPI } from "@/api/ProductAPI";
+import { useWarehoueAPI } from "@/api/WarehouseAPI";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Picker } from "@/components/ui/picker";
+import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { Text } from "@/components/ui/text";
 import { View } from "@/components/ui/view";
-import { WARE_HOUSES } from "@/constants/mock-data";
 import { useColor } from "@/hooks/useColor";
+import { setAllProducts } from "@/redux/slices/ProductSlice";
+import { useAppDispatch, useAppSelecter } from "@/redux/store";
+import { Warehouse } from "@/types/Warehouse";
 import { Plus, SaveCheck } from "lucide-react-native";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import AddItemPanel from "./AddItemPanel";
 
 const NewRequestMain = () => {
 
-  const [value, setValue] = useState<string>('');
+  const dispatch = useAppDispatch();
+
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
 
   const border = useColor('border')
 
-  const options = WARE_HOUSES.map(i => ({
-    label: i.name,
-    value: i.id + ""
-  }))
+  const { fetchWarehouses } = useWarehoueAPI();//To access warehouse related API endpoints
+  const { fetchProducts } = useProductAPI();
+  const [warehouses, setWarehouses] = useState<Warehouse[]>();
+  const [selectedWarehouseCode, setSelectedWarehouseCode] = useState<string>('');
 
-  // [
-  //   { label: 'Kamal', value: '1' },
-  //   { label: 'Thanula', value: '2' },
-  //   { label: 'Prabath', value: '3' },
-  //   { label: 'Yasith', value: '4' },
-  // ];
+  //Access data from redux
+  const allProducts = useAppSelecter((state) => state.Product.allProducts);
+  const addedProducts = useAppSelecter
+    ((state) => state.Product.addedProducts);
 
-  //   export const WARE_HOUSES = [
-  //   {
-  //     id: 1,
-  //     name: "Colombo Central Warehouse"
-  //   },
-  //   {
-  //     id: 2,
-  //     name: "Kandy Regional Warehouse"
-  //   },
-  //   {
-  //     id: 3,
-  //     name: "Galle Regional Warehouse"
-  //   }
-  // ]
+  useEffect(() => {
+
+    fetchWarehouses().then(data => {
+      setWarehouses(data);
+    })
+
+    fetchProducts().then(data => {
+      console.log("product ", data)
+      dispatch(setAllProducts(data));
+    })
+
+  }, [])
+
+  const WarehouseOptions = useMemo(() =>
+
+    (warehouses) ? warehouses.map(i => ({
+      label: i.name,
+      value: i.code + ""
+    })) : []
+
+    , [warehouses]
+  )
 
   return (
     <View style={{ padding: 20, gap: 15 }}>
       <Text>Warehouse *</Text>
       <Picker
-        options={options}
-        value={value}
-        onValueChange={setValue}
+        options={WarehouseOptions}
+        value={selectedWarehouseCode}
+        onValueChange={setSelectedWarehouseCode}
         placeholder='Select a warehouse...'
       />
       <Text>Request Date</Text>
@@ -66,9 +79,27 @@ const NewRequestMain = () => {
         borderColor: border,
         padding: 10
       }}>
-        <Text>No items are added</Text>
+        {addedProducts.length == 0 ?
+          <Text>No items are added</Text>
+
+          :
+          addedProducts.map(pr =>
+            <Text key={pr.id}>{allProducts.find(p => p.id == pr.id)?.name + " ---> " + pr.qty}</Text>
+          )
+        }
       </View>
-      <Button icon={Plus}>Add</Button>
+
+      {
+        selectedWarehouseCode &&
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button icon={Plus}>Add</Button>
+          </PopoverTrigger>
+          <AddItemPanel warehouseId={selectedWarehouseCode} />
+        </Popover>
+      }
+
+
       <Text>Note</Text>
       <Input type="textarea" placeholder="Add any information relevant to this stock request" />
       <Button variant="success" icon={SaveCheck}>Save</Button>

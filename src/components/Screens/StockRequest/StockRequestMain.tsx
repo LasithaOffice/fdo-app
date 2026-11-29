@@ -1,38 +1,51 @@
+import { useStockAPI } from "@/api/StockAPI"
 import { Button } from "@/components/ui/button"
 import { Text } from "@/components/ui/text"
 import { View } from "@/components/ui/view"
+import { StockSummary } from "@/types/StockSummary"
 import { useRouter } from "expo-router"
 import { History, Plus } from "lucide-react-native"
-import { useCallback } from "react"
-import { StyleSheet } from "react-native"
+import { useCallback, useEffect, useState } from "react"
+import { ActivityIndicator, StyleSheet } from "react-native"
 import OverviewCard from "./OverviewCard"
 
 const StockRequestMain = () => {
 
   const router = useRouter();
+  const { fetchSummary } = useStockAPI();
 
-  const cardDetails = [
+  const [summary, setSummary] = useState<StockSummary>();
+
+  useEffect(() => {
+    fetchSummary().then(data => {
+      setSummary(data.totals)
+    }).catch(err => {
+      console.log("error ", err)
+    })
+  }, [])
+
+  const cardDetails = (summary) ? [
     {
       title: "Active Products",
-      value: "6",
+      value: summary.activeProducts,
       description: "Unique SKUs tracked from last month"
     },
     {
       title: "Remaining Stock",
-      value: "9820",
+      value: summary.remainingStock,
       description: "Unique SKUs tracked from last month"
     },
     {
       title: "With FDOs",
-      value: "225",
+      value: summary.withFdos,
       description: "Unique SKUs tracked from last month"
     },
     {
       title: "Variance",
-      value: "90",
+      value: summary.stockVariance,
       description: "Unique SKUs tracked from last month"
     }
-  ]
+  ] : []
 
   const gotoNewRequest = useCallback(() => {
     router.push('/NewRequest');
@@ -50,9 +63,12 @@ const StockRequestMain = () => {
         flexDirection: 'row', flexWrap: 'wrap'
       }}>
         {
-          cardDetails.map(i =>
-            <OverviewCard key={i.title} {...i} />
-          )
+          (cardDetails.length == 0) ?
+            <ActivityIndicator size={'large'} />
+            :
+            cardDetails.map(i =>
+              <OverviewCard key={i.title} {...i} />
+            )
         }
       </View>
 

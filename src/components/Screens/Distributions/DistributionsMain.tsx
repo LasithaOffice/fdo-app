@@ -43,7 +43,7 @@ const DistributionsMain = () => {
 
           {/* Id and the status */}
           <View
-            style={{ flex: 1, minWidth: 0 }}
+            style={{ minWidth: 0, flex: 1 }}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Text>RUN-1010</Text>
@@ -68,6 +68,13 @@ const DistributionsMain = () => {
                 Request: REQ-1050 - Colombo central warehouse
               </Text>
             </View>
+            {/* <View style={{ marginTop: 4, alignSelf: 'stretch', flexDirection: 'row' }}>
+              <Text
+                style={{ fontSize: 14, color: '#888', lineHeight: 18, flex: 1 }}
+              >
+                Request: REQ-1050 - Colombo central warehouse
+              </Text>
+            </View> */}
           </View>
 
         </View>
