@@ -1,6 +1,6 @@
+import { PastRequest } from '@/api/StockAPI'
 import { Text } from '@/components/ui/text'
 import { View } from '@/components/ui/view'
-import { Request } from '@/constants/mock-data'
 import { useColor } from '@/hooks/useColor'
 import { useRouter } from 'expo-router'
 import { ArrowRight } from 'lucide-react-native'
@@ -8,7 +8,7 @@ import { TouchableOpacity } from 'react-native'
 
 
 
-const RequestItem = ({ request }: { request: Request }) => {
+const RequestItem = ({ request }: { request: PastRequest }) => {
 
   const bg = useColor('card')
 
@@ -51,8 +51,8 @@ const RequestItem = ({ request }: { request: Request }) => {
             fontSize: 14
           }}>{request.status}</Text>
         </View>
-        <Text style={{ fontSize: 25, height: 50 }}>{request.warehouse}</Text>
-        <Text style={{ fontSize: 12, color: '#888' }}>{request.requestDate}</Text>
+        <Text style={{ fontSize: 25, height: 50 }}>{request.warehouse.name}</Text>
+        <Text style={{ fontSize: 12, color: '#888' }}>{request.plannedDate}</Text>
       </View>
 
       {/* Arrow Icon */}

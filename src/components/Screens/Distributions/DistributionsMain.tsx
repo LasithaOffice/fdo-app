@@ -1,14 +1,34 @@
+import { ActiveDistributionRun, useDistributionAPI } from "@/api/DistributionAPI";
+import { useStockAPI } from "@/api/StockAPI";
 import { Button } from "@/components/ui/button";
+import StatusBadge, { StatusEnum } from "@/components/ui/StatusBadge";
 import { Text } from "@/components/ui/text";
 import { View } from "@/components/ui/view";
 import { useColor } from "@/hooks/useColor";
+import dayjs from "dayjs";
 import { Plus, Truck } from "lucide-react-native";
+import { useEffect, useState } from "react";
 
 const DistributionsMain = () => {
 
   const bg = useColor('card');
   const primary = useColor('success');
 
+  const { getActiveDistributionRun } = useDistributionAPI();
+  const { fetchStockRequest } = useStockAPI();
+
+  const [currentDistribution, setCurrentDistribution] = useState<ActiveDistributionRun>();
+  const [issuedDate, setIssuedDate] = useState<string>();
+
+  useEffect(() => {
+    getActiveDistributionRun().then(data => {
+      console.log("distribution data ", data)
+      setCurrentDistribution(data);
+      fetchStockRequest(data.requestId).then(dt => {
+        setIssuedDate(dayjs(dt.requestedAt).format("DD MMM YYYY"));
+      })
+    })
+  }, [])
 
   return (
     <View style={{ padding: 20 }}>
@@ -46,26 +66,15 @@ const DistributionsMain = () => {
             style={{ minWidth: 0, flex: 1 }}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Text>RUN-1010</Text>
-              <View style={{
-                borderWidth: 1,
-                borderColor: '#01c401',
-                backgroundColor: '#003100',
-                paddingHorizontal: 10,
-                height: 20,
-                borderRadius: 100,
-                justifyContent: 'center',
-                alignItems: 'center'
-              }}>
-                <Text style={{ fontSize: 14, color: '#01c401', lineHeight: 14 }}>Complete</Text>
-              </View>
+              <Text>RUN-{currentDistribution?.id}</Text>
+              <StatusBadge status={currentDistribution?.status as StatusEnum} />
             </View>
 
             <View style={{ marginTop: 4, alignSelf: 'stretch' }}>
               <Text
                 style={{ fontSize: 14, color: '#888', lineHeight: 18, }}
               >
-                Request: REQ-1050 - Colombo central warehouse
+                Request: REQ-{currentDistribution?.requestId} - {currentDistribution?.warehouse.name}
               </Text>
             </View>
             {/* <View style={{ marginTop: 4, alignSelf: 'stretch', flexDirection: 'row' }}>
@@ -91,7 +100,7 @@ const DistributionsMain = () => {
             flex: 1
           }}>
             <Text style={{ fontSize: 12, color: '#888' }}>Collected</Text>
-            <Text style={{ fontSize: 25 }}>90</Text>
+            <Text style={{ fontSize: 25 }}>{currentDistribution?.metrics.collectedUnits}</Text>
           </View>
           <View style={{
             borderWidth: 1,
@@ -100,7 +109,7 @@ const DistributionsMain = () => {
             flex: 1
           }}>
             <Text style={{ fontSize: 12, color: '#888' }}>Delivered</Text>
-            <Text style={{ fontSize: 25 }}>0</Text>
+            <Text style={{ fontSize: 25 }}>{currentDistribution?.metrics.deliveredUnits}</Text>
           </View>
         </View>
 
@@ -113,8 +122,8 @@ const DistributionsMain = () => {
             padding: 15,
             flex: 1
           }}>
-            <Text style={{ fontSize: 12, color: '#888' }}>Collected</Text>
-            <Text style={{ fontSize: 25 }}>90</Text>
+            <Text style={{ fontSize: 12, color: '#888' }}>Remainning</Text>
+            <Text style={{ fontSize: 25 }}>{currentDistribution?.metrics.remainingUnits}</Text>
           </View>
           <View style={{
             borderWidth: 1,
@@ -122,8 +131,8 @@ const DistributionsMain = () => {
             padding: 15,
             flex: 1
           }}>
-            <Text style={{ fontSize: 12, color: '#888' }}>Delivered</Text>
-            <Text style={{ fontSize: 25 }}>0</Text>
+            <Text style={{ fontSize: 12, color: '#888' }}>Outlets Visited</Text>
+            <Text style={{ fontSize: 25 }}>{currentDistribution?.metrics.deliveryVisits}</Text>
           </View>
         </View>
 
@@ -136,7 +145,7 @@ const DistributionsMain = () => {
             alignItems: 'center'
           }}>
             <Text style={{ fontSize: 12, color: '#888' }}>Issues</Text>
-            <Text style={{ fontSize: 12, lineHeight: 14 }}>6th Aug 2026</Text>
+            <Text style={{ fontSize: 12, lineHeight: 14 }}>{issuedDate}</Text>
           </View>
           <View style={{
             flexDirection: 'row',
@@ -144,7 +153,7 @@ const DistributionsMain = () => {
             alignItems: 'center'
           }}>
             <Text style={{ fontSize: 12, color: '#888' }}>Collected</Text>
-            <Text style={{ fontSize: 12, lineHeight: 14 }}>10th Oct 2026, 14:41</Text>
+            <Text style={{ fontSize: 12, lineHeight: 14 }}>{dayjs(currentDistribution?.collectedAt).format("DD MMM YYYY, hh:mm")}</Text>
           </View>
           <View style={{
             flexDirection: 'row',
@@ -152,7 +161,7 @@ const DistributionsMain = () => {
             alignItems: 'center'
           }}>
             <Text style={{ fontSize: 12, color: '#888' }}>Route</Text>
-            <Text style={{ fontSize: 12, lineHeight: 14 }}>Colombo North</Text>
+            <Text style={{ fontSize: 12, lineHeight: 14 }}>{currentDistribution?.route}</Text>
           </View>
         </View>
 

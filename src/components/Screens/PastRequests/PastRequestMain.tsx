@@ -1,15 +1,26 @@
+import { PastRequest, useStockAPI } from '@/api/StockAPI'
+import { useEffect, useState } from 'react'
 import { FlatList, View } from 'react-native'
 import RequestItem from './RequestItem'
 
 const PastRequestMain = () => {
 
+  const { fetchPastStockRequests } = useStockAPI();
 
+  const [pastRequests, setPastRequests] = useState<PastRequest[]>([]);
+
+  useEffect(() => {
+    fetchPastStockRequests().then(data => {
+      console.log("data ", data);
+      setPastRequests(data)
+    })
+  }, [])
 
   return (
     <View>
       <FlatList
         style={{ marginTop: 20 }}
-        data={[]}
+        data={pastRequests}
         renderItem={({ index, item }) => <RequestItem request={item} />}
         // keyExtractor={(item) => item.id}
         ItemSeparatorComponent={() => <View style={{ height: 10 }}></View>}

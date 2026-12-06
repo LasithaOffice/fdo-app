@@ -67,7 +67,7 @@ const AddItemPanel = ({ warehouseId }: Props) => {
               }))}
               value={selectedProductId}
               onValueChange={setSelectedProductId}
-              placeholder='Select a warehouse...'
+              placeholder='Select a product...'
             />
             <Text style={{ marginBottom: 8, fontSize: 25 }}>Ava Qty : {warehouseProduct?.available}</Text>
             <Text style={{ marginBottom: 8, fontSize: 25 }}>SKU : {warehouseProduct?.sku}</Text>

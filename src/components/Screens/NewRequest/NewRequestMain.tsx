@@ -1,4 +1,5 @@
 import { useProductAPI } from "@/api/ProductAPI";
+import { useStockAPI } from "@/api/StockAPI";
 import { useWarehoueAPI } from "@/api/WarehouseAPI";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -8,11 +9,13 @@ import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { Text } from "@/components/ui/text";
 import { View } from "@/components/ui/view";
 import { useColor } from "@/hooks/useColor";
-import { setAllProducts } from "@/redux/slices/ProductSlice";
+import { setAddedProducts, setAllProducts } from "@/redux/slices/ProductSlice";
 import { useAppDispatch, useAppSelecter } from "@/redux/store";
 import { Warehouse } from "@/types/Warehouse";
-import { Plus, SaveCheck } from "lucide-react-native";
+import dayjs from 'dayjs';
+import { Delete, Plus, SaveCheck } from "lucide-react-native";
 import { useEffect, useMemo, useState } from "react";
+import { Alert } from "react-native";
 import AddItemPanel from "./AddItemPanel";
 
 const NewRequestMain = () => {
@@ -20,13 +23,18 @@ const NewRequestMain = () => {
   const dispatch = useAppDispatch();
 
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
+  const [note, setNote] = useState<string>("");
 
   const border = useColor('border')
 
+  //Warehouse access
   const { fetchWarehouses } = useWarehoueAPI();//To access warehouse related API endpoints
   const { fetchProducts } = useProductAPI();
+  const { saveNewStockRequest } = useStockAPI();
   const [warehouses, setWarehouses] = useState<Warehouse[]>();
   const [selectedWarehouseCode, setSelectedWarehouseCode] = useState<string>('');
+
+  const [saving, setSaving] = useState(false);
 
   //Access data from redux
   const allProducts = useAppSelecter((state) => state.Product.allProducts);
@@ -56,6 +64,37 @@ const NewRequestMain = () => {
     , [warehouses]
   )
 
+  const saveRequest = () => {
+    console.log("date ", dayjs(selectedDate).format("YYYY-MM-DD"))
+    setSaving(true);
+    saveNewStockRequest({
+      warehouseCode: selectedWarehouseCode,
+      products: addedProducts.map(p => ({
+        productId: parseInt(p.id),
+        quantity: p.qty
+      })),
+      note,
+      plannedDate: dayjs(selectedDate).format("YYYY-MM-DD")
+    }).then(d => {
+      setSaving(false);
+      console.log("inside d ", d);
+      Alert.alert("Saved", "Successfully created the new request");
+    }).catch(e => {
+      console.log("err ", e);
+      setSaving(false);
+      Alert.alert("Error", "Unable to created the new request");
+    })
+  }
+
+  const removeItem = (id: string) => {
+    dispatch(setAddedProducts(
+      [
+        ...addedProducts.
+          filter(p => p.id != id)
+      ]
+    ))
+  }
+
   return (
     <View style={{ padding: 20, gap: 15 }}>
       <Text>Warehouse *</Text>
@@ -84,7 +123,16 @@ const NewRequestMain = () => {
 
           :
           addedProducts.map(pr =>
-            <Text key={pr.id}>{allProducts.find(p => p.id == pr.id)?.name + " ---> " + pr.qty}</Text>
+            <View key={pr.id} style={{
+              flexDirection: 'row',
+              alignItems: "center",
+              justifyContent: 'space-between'
+            }}>
+              <Text >{allProducts.find(p => p.id == pr.id)?.name + " ---> " + pr.qty}</Text>
+              <Button icon={Delete} onPress={() => {
+                removeItem(pr.id)
+              }} />
+            </View>
           )
         }
       </View>
@@ -101,8 +149,8 @@ const NewRequestMain = () => {
 
 
       <Text>Note</Text>
-      <Input type="textarea" placeholder="Add any information relevant to this stock request" />
-      <Button variant="success" icon={SaveCheck}>Save</Button>
+      <Input type="textarea" onChangeText={setNote} placeholder="Add any information relevant to this stock request" />
+      <Button variant="success" loading={saving} disabled={saving} onPress={saveRequest} icon={SaveCheck}>Save</Button>
     </View>
   )
 }
